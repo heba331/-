@@ -41,6 +41,7 @@ class GardenAudioEngine {
   private birdsTimer: number | null = null;
   private chimesTimer: number | null = null;
   private isPlaying = false;
+  private isDucked = false;
   private initialized = false;
   private mix: AudioMix = { ...DEFAULT_MIX };
 
@@ -303,7 +304,8 @@ class GardenAudioEngine {
         const now = ctx.currentTime;
         this.masterGain.gain.cancelScheduledValues(now);
         this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
-        this.masterGain.gain.exponentialRampToValueAtTime(0.68, now + 1.1);
+        const target = this.isDucked ? 0.04 : 0.68;
+        this.masterGain.gain.exponentialRampToValueAtTime(target, now + 1.1);
       }
 
       if (!this.isPlaying) {
@@ -334,6 +336,15 @@ class GardenAudioEngine {
       this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
       this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
     }
+  }
+
+  public setDucked(ducked: boolean) {
+    this.isDucked = ducked;
+    if (!this.isPlaying || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const target = ducked ? 0.0001 : 0.68;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setTargetAtTime(target, now, ducked ? 0.14 : 0.35);
   }
 
   public setMix(nextMix: Partial<AudioMix>) {

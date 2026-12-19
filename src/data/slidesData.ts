@@ -6,6 +6,15 @@ export interface SlideImage {
   frameClass?: string;
 }
 
+export interface SlideVideo {
+  src: string;
+  title: string;
+  caption: string;
+  durationLabel?: string;
+  poster?: string;
+  aspectClass?: string;
+}
+
 export interface MasterplanPin {
   id: string;
   label: string;
@@ -130,6 +139,30 @@ export const MEDIA = {
     frameClass: 'object-center',
   },
 } satisfies Record<string, SlideImage>;
+
+export const VIDEOS = {
+  /** Wide 16:9 tour of the Children's Scientific Garden with kids playing, science pavilion & shaded seating */
+  gardenOverviewTour: {
+    src: '/assets/aistudio/video_2026-12-19_23-21-37_9ec884c1.mp4',
+    title: 'جولة حية في الحديقة العلمية وحديقة الأطفال',
+    caption: 'لقطة بانورامية حية تبرز تكامل الألعاب والمنطقة العلمية والمدرجات المظللة مع صوت الطبيعة وبهجة الأطفال',
+    durationLabel: '0:15',
+  },
+  /** Vertical 9:16 walkthrough: swings -> solar system science zone -> circular reading amphitheater */
+  verticalWalkthrough: {
+    src: '/assets/aistudio/video1_14fd088a.mp4',
+    title: 'رحلة بين مناطق اللعب والعلم والقراءة',
+    caption: 'جولة متتابعة من الأراجيح إلى محطة المجموعة الشمسية ومدرج القراءة المفتوح تحت الظلال',
+    durationLabel: '0:15',
+  },
+  /** Full 16:9 narrated Arabic urban design analysis video */
+  urbanDesignAnalysis: {
+    src: '/assets/aistudio/__________________________1__647d28ee.mp4',
+    title: 'التصميم الحضري في الواقع',
+    caption: 'شرح صوتي وبصري متكامل لمفاهيم السلامة والمسارات والعزل النباتي والمتنزه الطولي في المشروع',
+    durationLabel: '6:21',
+  },
+} satisfies Record<string, SlideVideo>;
 
 export const MASTERPLAN_PINS: MasterplanPin[] = [
   {

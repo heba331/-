@@ -4,11 +4,14 @@ import { ArrowLeft, Compass, LayoutGrid, RotateCcw, Volume2, VolumeX } from 'luc
 import {
   MASTERPLAN_PINS,
   PRESENTATION_CREDITS,
+  VIDEOS,
   type SlideData,
   type SlideImage,
+  type SlideVideo,
 } from '../data/slidesData';
 import { MediaFrame } from './MediaFrame';
 import { SlideTextBlock } from './SlideTextBlock';
+import { VideoFrame } from './VideoFrame';
 
 interface SlideRendererProps {
   slide: SlideData;
@@ -17,6 +20,8 @@ interface SlideRendererProps {
   onOpenOverview: () => void;
   onNavigateToSlide: (slideIndex: number) => void;
   onExpandImage: (images: SlideImage[], index: number) => void;
+  onExpandVideo: (video: SlideVideo) => void;
+  onVideoSoundActive: (active: boolean) => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
 }
@@ -30,6 +35,8 @@ export function SlideRenderer({
   onOpenOverview,
   onNavigateToSlide,
   onExpandImage,
+  onExpandVideo,
+  onVideoSoundActive,
   soundEnabled,
   onToggleSound,
 }: SlideRendererProps) {
@@ -184,32 +191,32 @@ export function SlideRenderer({
 
           <div className="grid grid-cols-12 items-end gap-4 lg:col-span-7">
             <div className="col-span-12">
+              <VideoFrame
+                video={VIDEOS.gardenOverviewTour}
+                mode="ambient"
+                aspectClass="aspect-[16/9]"
+                delay={0.22}
+                showCaption
+                onExpand={onExpandVideo}
+                onUnmutedPlayChange={onVideoSoundActive}
+              />
+            </div>
+            <div className="col-span-6">
               <MediaFrame
                 image={slide.images[0]}
                 aspectClass="aspect-[16/10]"
-                delay={0.22}
-                showCaption
+                delay={0.34}
                 onExpand={() => onExpandImage(slide.images, 0)}
               />
             </div>
-            <div className="col-span-8 sm:col-span-6">
+            <div className="col-span-6">
               <MediaFrame
                 image={slide.images[1]}
-                aspectClass="aspect-[4/3]"
-                delay={0.38}
+                aspectClass="aspect-[16/10]"
+                delay={0.44}
                 onExpand={() => onExpandImage(slide.images, 1)}
               />
             </div>
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.48, ease: EASE_OUT_EXPO }}
-              className="col-span-4 flex flex-col justify-end pb-2 sm:col-span-6"
-            >
-              <p className="border-t border-[#D8DFD2] pt-3 text-xs leading-relaxed text-[#4D5F55] sm:text-sm">
-                تجتمع الحركة والضوء والطبيعة في مشهد واحد يوقظ خيال الطفل ويحفّزه على السؤال والاكتشاف.
-              </p>
-            </motion.div>
           </div>
         </div>
       </section>
@@ -274,27 +281,34 @@ export function SlideRenderer({
 
           <div className="grid grid-cols-12 items-center gap-4 lg:col-span-7">
             <div className="col-span-12 sm:col-span-6">
-              <MediaFrame
-                image={slide.images[0]}
-                aspectClass="aspect-[3/4]"
+              <VideoFrame
+                video={VIDEOS.verticalWalkthrough}
+                mode="ambient"
+                aspectClass="aspect-[9/16] max-h-[62vh] mx-auto"
                 delay={0.2}
                 showCaption
-                onExpand={() => onExpandImage(slide.images, 0)}
+                onExpand={onExpandVideo}
+                onUnmutedPlayChange={onVideoSoundActive}
               />
             </div>
-            <div className="col-span-12 flex flex-col gap-4 sm:col-span-6">
+            <div className="col-span-12 flex flex-col gap-3.5 sm:col-span-6">
+              <MediaFrame
+                image={slide.images[0]}
+                aspectClass="aspect-[4/3]"
+                delay={0.3}
+                onExpand={() => onExpandImage(slide.images, 0)}
+              />
               <MediaFrame
                 image={slide.images[1]}
-                aspectClass="aspect-[4/3]"
-                delay={0.36}
-                showCaption
+                aspectClass="aspect-[16/10]"
+                delay={0.4}
                 onExpand={() => onExpandImage(slide.images, 1)}
               />
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.48, ease: EASE_OUT_EXPO }}
-                className="border-t border-[#D8DFD2] pt-3 text-xs leading-relaxed text-[#4D5F55] sm:text-sm"
+                className="border-t border-[#D8DFD2] pt-2.5 text-xs leading-relaxed text-[#4D5F55] sm:text-sm"
               >
                 من حلقة الرسم الجماعي إلى التجارب المباشرة بالعدسات المكبرة، يمتد التصميم ليدعم الإبداع والأمان معاً.
               </motion.p>
@@ -865,23 +879,33 @@ export function SlideRenderer({
             </motion.div>
           </div>
 
-          <div className="flex flex-col gap-5 lg:col-span-5">
-            {/* Curated mosaic preview of key slides */}
-            <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-4 lg:col-span-5">
+            {/* Full narrated Arabic urban design analysis video */}
+            <VideoFrame
+              video={VIDEOS.urbanDesignAnalysis}
+              mode="feature"
+              aspectClass="aspect-[16/9]"
+              delay={0.22}
+              dark
+              onExpand={onExpandVideo}
+            />
+
+            {/* Curated compact mosaic preview of key slides */}
+            <div className="grid grid-cols-4 gap-2">
               {[
-                { img: slide.images[1], target: 7, label: 'المنطقة العلمية' },
-                { img: slide.images[2], target: 8, label: 'القراءة والجلوس' },
-                { img: slide.images[3], target: 5, label: 'الألعاب الحركية' },
-                { img: slide.images[0], target: 0, label: 'النظرة الشاملة' },
+                { img: slide.images[1], target: 7, label: 'العلمية' },
+                { img: slide.images[2], target: 8, label: 'القراءة' },
+                { img: slide.images[3], target: 5, label: 'الحركية' },
+                { img: slide.images[0], target: 0, label: 'الشاملة' },
               ].map((tile, idx) => (
                 <motion.button
                   key={tile.label}
                   type="button"
                   initial={{ opacity: 0, scale: 0.94 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.6, delay: 0.3 + idx * 0.08, ease: EASE_OUT_EXPO }}
+                  transition={{ duration: 0.55, delay: 0.34 + idx * 0.06, ease: EASE_OUT_EXPO }}
                   onClick={() => onNavigateToSlide(tile.target)}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-2xl ring-1 ring-white/15"
+                  className="group relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-white/15"
                 >
                   <img
                     src={tile.img.src}
@@ -890,7 +914,7 @@ export function SlideRenderer({
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                  <span className="absolute bottom-2.5 right-3 text-xs font-medium text-white">
+                  <span className="absolute bottom-1.5 right-2 text-[10px] font-medium text-white">
                     {tile.label}
                   </span>
                 </motion.button>

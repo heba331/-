@@ -23,7 +23,8 @@ import { LightboxModal } from './components/LightboxModal';
 import { OverviewModal } from './components/OverviewModal';
 import { SlideRenderer } from './components/SlideRenderer';
 import { SoundMixerPopover } from './components/SoundMixerPopover';
-import { HEADER_CHAPTER_LINKS, SLIDES, type SlideImage } from './data/slidesData';
+import { VideoModal } from './components/VideoModal';
+import { HEADER_CHAPTER_LINKS, SLIDES, type SlideImage, type SlideVideo } from './data/slidesData';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const AUTOPLAY_MS = 8500;
@@ -58,9 +59,11 @@ export default function App() {
   const [mixerOpen, setMixerOpen] = useState(false);
   const [audioMix, setAudioMix] = useState<AudioMix>(() => gardenAudio.getMix());
 
-  // Lightbox state
+  // Lightbox & Video modal state
   const [lightboxImages, setLightboxImages] = useState<SlideImage[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [activeVideo, setActiveVideo] = useState<SlideVideo | null>(null);
+  const [inlineVideoAudio, setInlineVideoAudio] = useState(false);
 
   const touchStartXRef = useRef<number | null>(null);
   const wheelLockRef = useRef<number>(0);
@@ -155,19 +158,24 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  // Smoothly duck ambient garden soundscape whenever a video is playing with sound
+  useEffect(() => {
+    gardenAudio.setDucked(activeVideo !== null || inlineVideoAudio);
+  }, [activeVideo, inlineVideoAudio]);
+
   // Auto-play tour timer
   useEffect(() => {
-    if (!autoPlay || overviewOpen || lightboxIndex !== null) return;
+    if (!autoPlay || overviewOpen || lightboxIndex !== null || activeVideo !== null) return;
     const id = window.setInterval(() => {
       goNext();
     }, AUTOPLAY_MS);
     return () => clearInterval(id);
-  }, [autoPlay, overviewOpen, lightboxIndex, goNext]);
+  }, [autoPlay, overviewOpen, lightboxIndex, activeVideo, goNext]);
 
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (overviewOpen || lightboxIndex !== null) return;
+      if (overviewOpen || lightboxIndex !== null || activeVideo !== null) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
       if (e.key === 'ArrowLeft' || e.key === ' ') {
@@ -192,12 +200,12 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [overviewOpen, lightboxIndex, goNext, goPrev, goToSlide, toggleSound, toggleFullscreen]);
+  }, [overviewOpen, lightboxIndex, activeVideo, goNext, goPrev, goToSlide, toggleSound, toggleFullscreen]);
 
   // Gentle wheel navigation for desktop presentations
   const handleWheel = useCallback(
     (e: React.WheelEvent) => {
-      if (overviewOpen || lightboxIndex !== null || mixerOpen) return;
+      if (overviewOpen || lightboxIndex !== null || activeVideo !== null || mixerOpen) return;
       if (Math.abs(e.deltaY) < 42) return;
       const now = Date.now();
       if (now - wheelLockRef.current < 820) return;
@@ -205,7 +213,7 @@ export default function App() {
       if (e.deltaY > 0) goNext();
       else goPrev();
     },
-    [overviewOpen, lightboxIndex, mixerOpen, goNext, goPrev],
+    [overviewOpen, lightboxIndex, activeVideo, mixerOpen, goNext, goPrev],
   );
 
   // Touch swipe navigation for RTL
@@ -214,7 +222,7 @@ export default function App() {
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartXRef.current === null || overviewOpen || lightboxIndex !== null) return;
+    if (touchStartXRef.current === null || overviewOpen || lightboxIndex !== null || activeVideo !== null) return;
     const dx = e.changedTouches[0].clientX - touchStartXRef.current;
     touchStartXRef.current = null;
     if (Math.abs(dx) < 55) return;
@@ -366,6 +374,8 @@ export default function App() {
                 onOpenOverview={() => setOverviewOpen(true)}
                 onNavigateToSlide={goToSlide}
                 onExpandImage={handleExpandImage}
+                onExpandVideo={setActiveVideo}
+                onVideoSoundActive={setInlineVideoAudio}
                 soundEnabled={soundEnabled}
                 onToggleSound={toggleSound}
               />
@@ -530,6 +540,11 @@ export default function App() {
           activeIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)}
           onChangeIndex={setLightboxIndex}
+        />
+
+        <VideoModal
+          video={activeVideo}
+          onClose={() => setActiveVideo(null)}
         />
       </div>
     </MotionConfig>
