@@ -1,0 +1,6 @@
+{
+  "name": "الحديقة العلمية وحديقة الأطفال",
+  "description": "عرض تفاعلي معماري وتعليمي لمشروع الحديقة العلمية وحديقة الأطفال — مساحة متكاملة تجمع بين اللعب والتعلم والاستكشاف.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
